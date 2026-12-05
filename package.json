@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "postinstall": "node -e \"if (require('fs').existsSync('scripts/setup-local-db.js')) require('./scripts/setup-local-db.js').setupLocalDatabase().catch((e)=>{console.error(e);process.exit(1)})\"",
+    "predev": "node scripts/setup-local-db.js --quick",
     "dev": "next dev",
+    "prebuild": "node scripts/setup-local-db.js --quick",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -11,6 +14,7 @@
     "test:acceptance": "ts-node test/acceptance.test.ts",
     "test:db": "ts-node test/database_isolation.test.ts",
     "test:e2e": "node test/e2e_responsive.js && node test/admin_responsive.js",
+    "db:setup": "node scripts/setup-local-db.js",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "ts-node prisma/seed.ts",

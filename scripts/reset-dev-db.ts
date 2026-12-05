@@ -10,10 +10,8 @@
  * Rejects any production database connection string.
  */
 
-import { PrismaClient } from "@prisma/client"
 import bcrypt from "bcryptjs"
-
-const prisma = new PrismaClient()
+import { prisma } from "../lib/db"
 
 export async function resetDevelopmentDatabase() {
   console.log("==================================================================")

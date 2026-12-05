@@ -1,4 +1,29 @@
+import fs from "fs"
+import path from "path"
 import { PrismaClient } from "@prisma/client"
+
+function ensureDatabaseUrl(): void {
+  if (process.env.DATABASE_URL) return
+
+  const envPath = path.resolve(process.cwd(), ".env")
+  if (fs.existsSync(envPath)) {
+    const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/)
+    for (const line of lines) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith("#")) continue
+      const match = trimmed.match(/^DATABASE_URL\s*=\s*(.+)$/)
+      if (match) {
+        process.env.DATABASE_URL = match[1].trim().replace(/^["']|["']$/g, "")
+        return
+      }
+    }
+  }
+
+  const defaultDbPath = path.resolve(process.cwd(), "prisma", "dev.db").replace(/\\/g, "/")
+  process.env.DATABASE_URL = `file:${defaultDbPath}`
+}
+
+ensureDatabaseUrl()
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined

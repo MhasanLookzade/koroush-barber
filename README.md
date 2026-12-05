@@ -41,7 +41,7 @@
 - **Framework**: [Next.js 14](https://nextjs.org/) (App Router, Standalone Output)
 - **Language**: [TypeScript 5](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) with Lucide Icons
-- **Database & ORM**: [Prisma ORM](https://www.prisma.io/) supporting PostgreSQL 16 (production) and SQLite (development)
+- **Database & ORM**: [Prisma ORM](https://www.prisma.io/) configured with file-based SQLite (`prisma/dev.db`) out of the box, with PostgreSQL 16 adapter & migrations ready for dedicated production scaling
 - **Calendar & Time**: Custom self-contained Jalali algorithmic library anchored to `Asia/Tehran`
 - **Containerization**: Multi-stage Docker build with Docker Compose
 
@@ -55,25 +55,25 @@
 - Git
 
 ### 2. Installation & Setup
+The project uses a self-contained file-based SQLite database (`prisma/dev.db`) by default. Running `npm install` automatically creates `.env` (if missing), generates the Prisma client, pushes the database schema, and seeds the baseline salon configuration:
+
 ```bash
 # Clone repository
 git clone https://github.com/MhasanLookzade/koroush-barber.git
 cd koroush-barber
 
-# Install dependencies
+# Install dependencies (auto-initializes .env and prisma/dev.db)
 npm install
-
-# Setup environment variables
-cp .env.example .env
-
-# Initialize database schema & seed demo data
-npx prisma db push
-npm run db:seed
 ```
 
 ### 3. Launch Development Server
 ```bash
 npm run dev
+```
+
+*(Optional)* To reset transactional data back to a clean baseline at any time:
+```bash
+npm run db:reset:dev
 ```
 
 Visit the application:

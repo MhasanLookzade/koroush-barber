@@ -81,7 +81,14 @@ class MockPaymentGatewayImpl implements PaymentGatewayProvider {
     })
 
     // Simulated payment page URL
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    let appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    try {
+      if (params.callbackUrl.startsWith("http")) {
+        appUrl = new URL(params.callbackUrl).origin
+      }
+    } catch {
+      // Fallback to NEXT_PUBLIC_APP_URL
+    }
     const redirectUrl = `${appUrl}/payment/mock/${authority}?callback=${encodeURIComponent(params.callbackUrl)}`
 
     return { authority, redirectUrl }

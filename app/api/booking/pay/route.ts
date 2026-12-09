@@ -131,7 +131,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    const requestOrigin = request.nextUrl?.origin || new URL(request.url).origin
+    const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim()
+    const appUrl =
+      configuredUrl && !configuredUrl.includes("localhost")
+        ? configuredUrl.replace(/\/$/, "")
+        : requestOrigin
     const callbackUrl = `${appUrl}/api/booking/callback`
 
     const gateway = getPaymentGateway()

@@ -132,21 +132,21 @@ export function BookingWizard() {
         setIsClosed(data.isClosed)
         setClosedReason(data.closedReason || "")
         setAvailableSlots(data.slots || [])
-        // Reset selected time if not available
-        if (selectedTime) {
+        setSelectedTime((prevTime) => {
+          if (!prevTime) return prevTime
           const slotStillAvailable = data.slots?.some(
-            (s: Slot) => s.time === selectedTime && s.isAvailable
+            (s: Slot) => s.time === prevTime && s.isAvailable
           )
-          if (!slotStillAvailable) setSelectedTime(null)
-        }
+          return slotStillAvailable ? prevTime : null
+        })
       } catch {
-        setError("خطا در محاسبه ظرفیت زمان‌های خالی")
+        setError("??? ?? ?????? ????? ???????? ????")
       } finally {
         setSlotsLoading(false)
       }
     }
     loadSlots()
-  }, [selectedDateStr, selectedTime])
+  }, [selectedDateStr])
 
   // OTP Countdown timer
   useEffect(() => {

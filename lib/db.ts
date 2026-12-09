@@ -27,14 +27,35 @@ ensureDatabaseUrl()
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
+  sqliteConfigured: boolean | undefined
 }
+
+const logLevels: Array<"query" | "error" | "warn"> =
+  process.env.PRISMA_LOG_QUERIES === "true"
+    ? ["query", "error", "warn"]
+    : process.env.NODE_ENV === "development"
+      ? ["error", "warn"]
+      : ["error"]
 
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+    log: logLevels,
   })
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
+
+if (!globalForPrisma.sqliteConfigured && process.env.DATABASE_URL?.startsWith("file:")) {
+  globalForPrisma.sqliteConfigured = true
+  void (async () => {
+    try {
+      await prisma.$queryRawUnsafe("PRAGMA journal_mode = WAL;")
+      await prisma.$queryRawUnsafe("PRAGMA synchronous = NORMAL;")
+      await prisma.$queryRawUnsafe("PRAGMA busy_timeout = 5000;")
+    } catch {
+      // Ignore if DB file is not initialized yet (e.g. during build)
+    }
+  })()
+}
 
 export default prisma

@@ -128,31 +128,23 @@ export function BookingStudio({ initialServiceId }: BookingStudioProps) {
     }
   })
 
-  // Load week-wide availability to identify disabled or blocked dates
+  // Load week-wide availability in a single batch query
   useEffect(() => {
     async function loadWeekAvailability() {
       try {
-        const results = await Promise.all(
-          upcomingDays.map(async (d) => {
-            try {
-              const res = await fetch(`/api/booking/availability?date=${d.dateStr}`)
-              if (!res.ok) return { dateStr: d.dateStr, isClosed: false }
-              const data = await res.json()
-              return {
-                dateStr: d.dateStr,
-                isClosed: Boolean(data.isClosed),
-                reason: data.closedReason,
-              }
-            } catch {
-              return { dateStr: d.dateStr, isClosed: false }
-            }
-          })
-        )
-        const map: Record<string, { isClosed: boolean; reason?: string }> = {}
-        for (const r of results) {
-          map[r.dateStr] = { isClosed: r.isClosed, reason: r.reason }
+        const dates = upcomingDays.map((d) => d.dateStr).join(",")
+        const res = await fetch(`/api/booking/availability?dates=${encodeURIComponent(dates)}`)
+        if (!res.ok) return
+        const data = await res.json()
+        if (data?.days && typeof data.days === "object") {
+          const map: Record<string, { isClosed: boolean; reason?: string }> = {}
+          for (const [dateStr, info] of Object.entries(
+            data.days as Record<string, { isClosed?: boolean; closedReason?: string }>
+          )) {
+            map[dateStr] = { isClosed: Boolean(info?.isClosed), reason: info?.closedReason }
+          }
+          setClosedDaysMap(map)
         }
-        setClosedDaysMap(map)
       } catch {
         // Silently preserve base availability
       }

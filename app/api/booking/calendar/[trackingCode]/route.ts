@@ -4,10 +4,10 @@ import { generateAppointmentIcs } from "@/lib/ics"
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { trackingCode: string } }
+  { params }: { params: Promise<{ trackingCode: string }> }
 ) {
   try {
-    const { trackingCode } = params
+    const { trackingCode } = await params
     const appointment = await prisma.appointment.findUnique({
       where: { trackingCode: trackingCode.toUpperCase() },
       include: { service: true, barber: true },

@@ -12,13 +12,13 @@ const updateSchema = z.object({
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = authorizeAdmin(request)
   if ("errorResponse" in auth) return auth.errorResponse
 
   try {
-    const { id } = params
+    const { id } = await params
     const body = await request.json()
     const parsed = updateSchema.safeParse(body)
     if (!parsed.success) {
@@ -42,13 +42,13 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = authorizeAdmin(request)
   if ("errorResponse" in auth) return auth.errorResponse
 
   try {
-    const { id } = params
+    const { id } = await params
     await prisma.review.delete({ where: { id } })
     return NextResponse.json({ success: true })
   } catch (error) {

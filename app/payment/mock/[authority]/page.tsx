@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, Suspense } from "react"
-import { useSearchParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { ShieldCheck, AlertCircle, ArrowLeft, RefreshCw, XCircle, CheckCircle2 } from "lucide-react"
@@ -107,11 +107,8 @@ function MockPaymentContent({ authority }: { authority: string }) {
   )
 }
 
-export default function MockPaymentPage({
-  params,
-}: {
-  params: { authority: string }
-}) {
+export default function MockPaymentPage() {
+  const params = useParams<{ authority: string }>()
   return (
     <div className="min-h-screen bg-[#0D0F0E] text-[#F5F1E8] flex items-center justify-center p-4" dir="rtl">
       <Suspense

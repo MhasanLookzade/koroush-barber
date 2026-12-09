@@ -67,7 +67,7 @@ const workingHoursSchema = z.object({
   dayOfWeek: z.number().min(0).max(6),
   startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
   endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
-  isWorking: z.boolean().default(true),
+  isWorking: z.boolean(),
 })
 
 const barberSchema = z.object({
@@ -76,9 +76,9 @@ const barberSchema = z.object({
   phone: z.string().optional(),
   bio: z.string().optional(),
   avatar: z.string().url().optional().or(z.literal("")),
-  isActive: z.boolean().default(true),
-  serviceIds: z.array(z.string()).default([]),
-  workingHours: z.array(workingHoursSchema).default([]),
+  isActive: z.boolean(),
+  serviceIds: z.array(z.string()),
+  workingHours: z.array(workingHoursSchema),
 })
 
 type BarberFormData = z.infer<typeof barberSchema>

@@ -155,7 +155,7 @@ export async function PUT(
     return NextResponse.json(outcome.appointment)
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors }, { status: 400 })
+      return NextResponse.json({ error: error.issues }, { status: 400 })
     }
     const code = (error as { code?: string } | null)?.code
     if (code === "P2002" || code === "P2034") {

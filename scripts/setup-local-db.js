@@ -311,6 +311,30 @@ async function seedBaselineIfEmpty(databaseUrl) {
   }
 }
 
+function ensurePrismaClientGenerated(childEnv) {
+  const generatedIndex = path.join(PRISMA_CLIENT_DIR, "index.js")
+  const generatedSchema = path.join(PRISMA_CLIENT_DIR, "schema.prisma")
+  if (fs.existsSync(generatedIndex) && fs.existsSync(generatedSchema)) {
+    const currentSchema = fs.readFileSync(SCHEMA_PATH, "utf8")
+    const cachedSchema = fs.readFileSync(generatedSchema, "utf8")
+    if (currentSchema === cachedSchema) {
+      return
+    }
+  }
+
+  try {
+    ensurePrismaClientGenerated(childEnv)
+  } catch (err) {
+    if (fs.existsSync(generatedIndex)) {
+      console.warn(
+        "[DB Setup] Warning: Could not overwrite locked Prisma Client binary (likely a running dev server). Continuing with existing client."
+      )
+      return
+    }
+    throw err
+  }
+}
+
 async function setupLocalDatabase(options = {}) {
   const quick = Boolean(options.quick || process.argv.includes("--quick"))
 
@@ -333,7 +357,7 @@ async function setupLocalDatabase(options = {}) {
     if (quick && fs.existsSync(PRISMA_CLIENT_DIR)) {
       return
     }
-    execSync("npx prisma generate", { stdio: "inherit", cwd: ROOT_DIR, env: childEnv })
+    ensurePrismaClientGenerated(childEnv)
     return
   }
 
@@ -350,7 +374,7 @@ async function setupLocalDatabase(options = {}) {
   fs.mkdirSync(path.dirname(dbFilePath), { recursive: true })
 
   console.log(`[DB Setup] Initializing file-based SQLite database at ${dbFilePath}...`)
-  execSync("npx prisma generate", { stdio: "inherit", cwd: ROOT_DIR, env: childEnv })
+  ensurePrismaClientGenerated(childEnv)
   execSync("npx prisma db push --skip-generate", {
     stdio: "inherit",
     cwd: ROOT_DIR,

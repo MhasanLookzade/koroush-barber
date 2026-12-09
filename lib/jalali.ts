@@ -75,7 +75,7 @@ export function formatToman(amount: number, includeUnit: boolean = true): string
  */
 export function gregorianToJalali(gy: number, gm: number, gd: number): [number, number, number] {
   const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-  let gy2 = gm > 2 ? gy + 1 : gy
+  const gy2 = gm > 2 ? gy + 1 : gy
   let days =
     355666 +
     365 * gy +
@@ -154,7 +154,7 @@ export function jalaliToGregorian(jy: number, jm: number, jd: number): [number, 
     gm++
   }
   gm++
-  let gd = g_day_no + 1
+  const gd = g_day_no + 1
 
   return [gy, gm, gd]
 }

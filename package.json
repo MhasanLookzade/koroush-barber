@@ -9,7 +9,7 @@
     "prebuild": "node scripts/setup-local-db.js --quick",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "ts-node test/acceptance.test.ts",
     "test:acceptance": "ts-node test/acceptance.test.ts",
     "test:db": "ts-node test/database_isolation.test.ts",
@@ -27,7 +27,7 @@
     "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^7.0.12",
     "@prisma/client": "^5.21.1",
     "@radix-ui/react-avatar": "^1.1.1",
     "@radix-ui/react-checkbox": "^1.4.1",
@@ -51,23 +51,24 @@
     "date-fns": "^4.1.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^0.453.0",
-    "next": "^15.5.29",
-    "next-themes": "^0.3.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-hook-form": "^7.53.1",
+    "next": "^16.5.1",
+    "next-themes": "^0.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "^16.5.1",
     "@types/node": "^22.7.5",
-    "@types/react": "^18.3.11",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.6.2",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "playwright": "^1.65.1",
     "postcss": "^8.4.47",
     "prettier": "^3.3.3",
@@ -75,6 +76,7 @@
     "prisma": "^5.21.1",
     "tailwindcss": "^3.4.14",
     "ts-node": "^10.9.2",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
